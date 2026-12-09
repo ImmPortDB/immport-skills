@@ -70,9 +70,9 @@ the hosted connector (mcp.immport.org) or `uvx immport-mcp`.
    table is large (e.g. `assessment_component` > 10,000, `fcs_analyzed_result`), get the study's
    Tab.zip instead of many API calls: `get_study_files(action="manifest",
    study_accession=..., file_type="release_file")`, find `_Tab.zip`, then
-   `get_study_files(action="download", file_uuid=...)`. Give the user the download link. Never
-   try to fetch a signed download URL yourself: it fails from a sandbox. Then use the
-   immport-tab-analysis skill.
+   `get_study_files(action="download", file_uuid=...)`. In a hosted chat, give the user the
+   download link (the sandbox can't reach it); a coding agent on the user's computer can
+   download it with curl when asked. Then use the immport-tab-analysis skill.
 
 ## Presenting results
 

@@ -15,8 +15,13 @@ need many calls or a table is large.
 If the user doesn't have it yet, use the ImmPort MCP tools:
 `get_study_files(action="manifest", study_accession="SDY180", file_type="release_file")`, find the
 `_Tab.zip` entry, then `get_study_files(action="download", file_uuid=...)`. That returns a signed,
-time-limited link. Give it to the user to download; never try to fetch it yourself, because it
-fails from a sandbox. Ask the user to upload the zip, or give its path if you're running locally.
+link that works for 7 days. Where you are decides who downloads it:
+- **In a hosted chat** (claude.ai, ChatGPT and similar), the sandbox can't reach the download
+  host. Give the user the link and ask them to upload the zip.
+- **As a coding agent on the user's computer** (Claude Code, Codex, Gemini CLI), download and
+  unzip it yourself when the user asks, e.g. `curl -L -o data/SDY180-DR58_Tab.zip "<link>"`,
+  with their approval. Check `filesizeBytes` first and download each file once: ImmPort limits
+  downloads per file per day.
 
 ## 2. Load it into SQLite
 
