@@ -1,6 +1,6 @@
 ---
 name: immport-study-explorer
-description: Find, compare and assess ImmPort immunology studies (SDY accessions) with the ImmPort MCP tools. Use when the user asks to find ImmPort studies on a topic (a disease, vaccine, pathogen, assay or population), compare several studies, check what data a study has, see when a study was released or updated, or pick the best study for an analysis. Not for analysing downloaded Tab.zip files; use immport-tab-analysis for that.
+description: Read this before the first ImmPort MCP search_studies or search_subjects call. It has the filter rules that decide between 0 results and the right ones (exact lowercase disease names, short terms, age filters). Find, compare and assess ImmPort immunology studies (SDY accessions). Use when the user asks to find ImmPort studies on a topic (a disease such as RA or lupus, a vaccine, a pathogen, an assay, a population such as female or older subjects), compare several studies, check what data a study has, see when a study was released or updated, or pick the best study for an analysis. Not for analysing downloaded Tab.zip files; use immport-tab-analysis for that.
 ---
 
 # Explore and compare ImmPort studies
@@ -12,12 +12,32 @@ the hosted connector (mcp.immport.org) or `uvx immport-mcp`.
 ## Workflow
 
 1. **Find candidate studies.** Use `search_studies` and always set `source_fields` to just what
-   you need, because full documents are very large. Look up valid filter values with
-   `lookup_controlled_vocabulary` in parallel with the search, not before it. Check
-   `hits.total.value`; if it's more than the page size, page with `from_record`.
+   you need, because full documents are very large. The response has `total` (all matches),
+   `returned`, `studies` and `facets`; if `total` is more than the page size, page with
+   `from_record`.
    Useful fields: `study_accession`, `brief_title`, `condition_or_disease`, `research_focus`,
-   `actual_enrollment`, `assay_method_count`, `pubmed`, `minimum_age`, `maximum_age`, `species`.
-   The `immport://search-fields` resource lists them all.
+   `actual_enrollment`, `assay_method_count`, `gender`, `pubmed`, `minimum_age`, `maximum_age`,
+   `species`. The `immport://search-fields` resource lists them all.
+
+   Search rules that matter (they decide whether you get 0 results or the right ones):
+   - **Keep `term` to one or two keywords.** Every word must match, so a phrase like
+     "influenza vaccine older adults" returns 0. Express sex, age, assays and disease with filters
+     instead of putting them in `term`.
+   - **For a disease, use the `condition_or_disease` filter, not `term`.** `term` matches anywhere
+     in the study (e.g. "rheumatoid arthritis" as a term finds 47 studies, including juvenile
+     arthritis and MS studies; as a condition filter it finds the 18 RA studies).
+   - **Filter values are exact and case-sensitive.** Condition values are lowercase
+     (`"rheumatoid arthritis"`, `"influenza"`); `"Rheumatoid Arthritis"` returns 0. Sex values are
+     capitalised (`"Female"`, `"Male"`). If unsure, get the exact values first from a broad search
+     with `facets=["condition_or_disease"]` (or `"gender"`, `"assay_method"`, `"age"`), or from
+     `lookup_controlled_vocabulary`.
+   - **A filtered search that returns 0 is a clue, not an answer.** Check the spelling and case of
+     each filter value and drop one filter at a time before telling the user nothing exists.
+   - **Age:** `min_age` is currently not applied by the search API. Use `age_range` with a facet
+     bucket such as `"60 - 69"` (it matches studies whose age range overlaps it), or filter on
+     `minimum_age`/`maximum_age` yourself (they are strings, sometimes blank like `"    .00"`).
+   - Facet counts and filtered totals can differ; report the `total` of the filtered search.
+   - Tell the user the term and filters you used and the total, so they can repeat the search.
 
 2. **See what data each study has, for all candidates in one call.**
    `get_study_data_availability(study_accession="SDY180,SDY212,SDY269")` returns per-table record
@@ -29,6 +49,8 @@ the hosted connector (mcp.immport.org) or `uvx immport-mcp`.
      files (`get_study_files(action="manifest")`) before saying the data doesn't exist
    - a study can come back with an `error` entry (e.g. no release file); report it and carry on
      with the others
+   - `get_assay_results` time filters (`study_time_collected*`) may not be applied; check the
+     `studyTimeCollected` of the rows you get and filter them yourself if needed
 
 3. **Compare with multi-study calls.** `get_study_data` takes up to 20 comma-separated studies
    for every resource, and every row carries `studyAccession`. Make one call per resource for all
@@ -56,12 +78,18 @@ the hosted connector (mcp.immport.org) or `uvx immport-mcp`.
 
 - Put comparisons in one table: rows = studies, columns = what was asked (title, condition,
   subjects, arms, start date, key assays with counts, latest release).
+- **Account for every result.** If the search returned 13 studies, show 13 or say how many you
+  left out and why. Don't put a study that matched a filter under "not specified".
 - Say which numbers come from counts of parsed records and which from the study description
-  (e.g. planned vs. actual enrollment).
+  (e.g. planned vs. actual enrollment). **When they disagree, say so**: an arm described as
+  "10 patients" whose biosamples come from 18 subjects is worth pointing out, not smoothing over.
+- **Sizes:** convert `filesizeBytes` carefully (1 GB = 1,000,000,000 bytes; 11,661,769,072 bytes is
+  11.7 GB, not TB) and give the byte count for anything large.
 - Name each study by its accession and short title, and link it as
   `https://www.immport.org/shared/study/SDY180`.
 - If the user's premise doesn't match the data (e.g. a study isn't about the condition they
   named), say so plainly.
+- End with how to check the answer: the tool calls and filters used, so the user can verify it.
 
 ## Access
 
