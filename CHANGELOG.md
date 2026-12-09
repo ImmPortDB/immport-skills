@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0
+
+- `immport-study-explorer`: search rules that avoid empty results (exact lowercase disease
+  names from facets, short terms, `age_range` instead of `min_age`), and checks before
+  answering (account for every result, flag description vs. data mismatches, sizes in bytes).
+- `immport-tab-analysis`: a coding agent on your computer downloads the Tab.zip itself, with
+  your approval; hosted chats give you the link.
+
 ## v0.1.0
 
 - `immport-study-explorer`: find, compare and assess ImmPort studies with the ImmPort MCP tools.
