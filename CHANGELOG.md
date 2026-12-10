@@ -6,6 +6,9 @@
   `claude plugin install immport@immport-skills`. If you added the marketplace before, remove it and
   add it again: `claude plugin marketplace remove immport`, then
   `claude plugin marketplace add ImmPortDB/immport-skills`.
+- `immport-study-explorer`: search filters are no longer case-sensitive (ImmPort search API
+  change), so the rule now asks for the full stored value instead of exact lowercase, and points to
+  the `hint` and `suggestions` a zero-result search returns.
 
 ## v0.2.0
 

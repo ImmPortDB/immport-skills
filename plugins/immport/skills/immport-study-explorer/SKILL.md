@@ -1,6 +1,6 @@
 ---
 name: immport-study-explorer
-description: Read this before the first ImmPort MCP search_studies or search_subjects call. It has the filter rules that decide between 0 results and the right ones (exact lowercase disease names, short terms, age filters). Find, compare and assess ImmPort immunology studies (SDY accessions). Use when the user asks to find ImmPort studies on a topic (a disease such as RA or lupus, a vaccine, a pathogen, an assay, a population such as female or older subjects), compare several studies, check what data a study has, see when a study was released or updated, or pick the best study for an analysis. Not for analysing downloaded Tab.zip files; use immport-tab-analysis for that.
+description: Read this before the first ImmPort MCP search_studies or search_subjects call. It has the filter rules that decide between 0 results and the right ones (full stored disease names, short terms, age filters). Find, compare and assess ImmPort immunology studies (SDY accessions). Use when the user asks to find ImmPort studies on a topic (a disease such as RA or lupus, a vaccine, a pathogen, an assay, a population such as female or older subjects), compare several studies, check what data a study has, see when a study was released or updated, or pick the best study for an analysis. Not for analysing downloaded Tab.zip files; use immport-tab-analysis for that.
 ---
 
 # Explore and compare ImmPort studies
@@ -26,13 +26,14 @@ the hosted connector (mcp.immport.org) or `uvx immport-mcp`.
    - **For a disease, use the `condition_or_disease` filter, not `term`.** `term` matches anywhere
      in the study (e.g. "rheumatoid arthritis" as a term finds 47 studies, including juvenile
      arthritis and MS studies; as a condition filter it finds the 18 RA studies).
-   - **Filter values are exact and case-sensitive.** Condition values are lowercase
-     (`"rheumatoid arthritis"`, `"influenza"`); `"Rheumatoid Arthritis"` returns 0. Sex values are
-     capitalised (`"Female"`, `"Male"`). If unsure, get the exact values first from a broad search
-     with `facets=["condition_or_disease"]` (or `"gender"`, `"assay_method"`, `"age"`), or from
+   - **Filter values must be the full stored value; case doesn't matter.** `"Rheumatoid Arthritis"`
+     and `"rheumatoid arthritis"` both work, but part of a name matches nothing (`"arthritis"`
+     alone returns 0). If unsure, get the exact values first from a broad search with
+     `facets=["condition_or_disease"]` (or `"gender"`, `"assay_method"`, `"age"`), or from
      `lookup_controlled_vocabulary`.
-   - **A filtered search that returns 0 is a clue, not an answer.** Check the spelling and case of
-     each filter value and drop one filter at a time before telling the user nothing exists.
+   - **A filtered search that returns 0 is a clue, not an answer.** Read the `hint` and
+     `suggestions` it returns, check the spelling of each filter value, and drop one filter at a
+     time before telling the user nothing exists.
    - **Age:** `min_age` is currently not applied by the search API. Use `age_range` with a facet
      bucket such as `"60 - 69"` (it matches studies whose age range overlaps it), or filter on
      `minimum_age`/`maximum_age` yourself (they are strings, sometimes blank like `"    .00"`).
