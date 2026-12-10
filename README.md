@@ -24,7 +24,7 @@ Skills for preparing and validating data submissions will be added here as ImmPo
 ```bash
 export IMMPORT_API_KEY=<your key>     # from https://www.immport.org/auth/api/keys (valid 30 days)
 claude plugin marketplace add ImmPortDB/immport-skills
-claude plugin install immport@immport
+claude plugin install immport@immport-skills
 ```
 
 The `immport` plugin installs both skills and starts the ImmPort MCP server (`uvx immport-mcp`, which needs [uv](https://docs.astral.sh/uv/)) with your `IMMPORT_API_KEY`.

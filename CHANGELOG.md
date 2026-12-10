@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.1
+
+- The Claude Code marketplace is now named `immport-skills`, like the repository: install with
+  `claude plugin install immport@immport-skills`. If you added the marketplace before, remove it and
+  add it again: `claude plugin marketplace remove immport`, then
+  `claude plugin marketplace add ImmPortDB/immport-skills`.
+
 ## v0.2.0
 
 - `immport-study-explorer`: search rules that avoid empty results (exact lowercase disease
